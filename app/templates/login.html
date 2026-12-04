@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Telegram Relay</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <a class="brand centered" href="/"><span class="brand-mark">↗</span><span><strong>Relay</strong><small>TELEGRAM FORWARDER</small></span></a>
+    <span class="eyebrow">PRIVATE CONTROL PANEL</span>
+    <h1>Welcome back.</h1>
+    <p class="muted">Sign in to manage your Telegram forwarding rules.</p>
+    {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+    <form action="/login" method="post" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Dashboard password<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+      <button class="button primary wide" type="submit">Unlock dashboard <span>→</span></button>
+    </form>
+    <p class="fineprint">Your dashboard password is configured in the local <code>.env</code> file.</p>
+  </main>
+</body>
+</html>

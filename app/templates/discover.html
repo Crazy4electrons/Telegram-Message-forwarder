@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Discover channels{% endblock %}
+{% block heading %}Discover channels{% endblock %}
+{% block content %}
+<section class="page-intro"><span class="eyebrow">TELEGRAM DIALOGS</span><h2>Channels visible to your account.</h2><p>Choose an identifier below and add it as a source or destination.</p><a class="text-link" href="/channels">← Back to channels</a></section>
+<section class="panel">
+{% if channels %}
+<div class="table-wrap"><table><thead><tr><th>Channel</th><th>Identifier</th><th>Add as</th></tr></thead><tbody>
+{% for channel in channels %}
+<tr><td><strong>{{ channel.title }}</strong><small class="subline">{{ '@' ~ channel.username if channel.username else 'Private channel/group' }}</small></td><td class="muted">{{ channel.telegram_id }}</td><td class="actions">
+  <form method="post" action="/channels/add"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="identifier" value="{{ channel.telegram_id }}"><input type="hidden" name="role" value="source"><button class="small-button" type="submit">+ Source</button></form>
+  <form method="post" action="/channels/add"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="identifier" value="{{ channel.telegram_id }}"><input type="hidden" name="role" value="destination"><button class="small-button" type="submit">+ Destination</button></form>
+</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty"><strong>No channels found.</strong><p>Connect Telegram and join a channel before discovering it here.</p></div>{% endif %}
+</section>
+{% endblock %}

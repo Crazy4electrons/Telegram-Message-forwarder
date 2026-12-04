@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block heading %}Overview{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="eyebrow">YOUR TELEGRAM, ON AUTOPILOT</span>
+    <h2>One clear view of every relay.</h2>
+    <p>Connect your account, choose the channels, then decide exactly what gets forwarded.</p>
+    <a class="button primary" href="/rules">Configure forwarding <span>→</span></a>
+  </div>
+  <div class="hero-symbol"><span>↗</span><i></i><i></i><i></i></div>
+</section>
+<section class="stat-grid">
+  <article class="stat-card"><span>Source channels</span><strong>{{ counts.sources }}</strong><small>Listening points</small></article>
+  <article class="stat-card"><span>Destinations</span><strong>{{ counts.destinations }}</strong><small>Managed channels</small></article>
+  <article class="stat-card"><span>Active rules</span><strong>{{ counts.rules }}</strong><small>Currently enabled</small></article>
+  <article class="stat-card"><span>Deliveries</span><strong>{{ counts.deliveries }}</strong><small>Recorded messages</small></article>
+</section>
+<section class="split-grid">
+  <article class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">ACTIVITY</span><h2>Recent deliveries</h2></div><a class="text-link" href="/deliveries">View all →</a></div>
+    {% if recent %}
+    <div class="table-wrap"><table><thead><tr><th>Route</th><th>Status</th><th>Time</th></tr></thead><tbody>
+      {% for delivery in recent %}
+      <tr><td><strong>{{ delivery.source_title }}</strong><small class="subline">→ {{ delivery.destination_title }}</small></td>
+        <td><span class="status {{ delivery.status }}">{{ delivery.status|replace('_',' ') }}</span></td><td class="muted">{{ delivery.created_at }}</td></tr>
+      {% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty"><span class="empty-icon">↗</span><strong>No deliveries yet</strong><p>Once a rule is enabled, recent message activity will appear here.</p><a class="text-link" href="/channels">Add your channels →</a></div>{% endif %}
+  </article>
+  <article class="panel connection-panel">
+    <span class="eyebrow">ACCOUNT CONNECTION</span><div class="connection-icon">◎</div>
+    <h2>{{ telegram_status }}</h2>
+    <p class="muted">The forwarder uses your Telegram account to read configured sources and post to destinations.</p>
+    <a class="button secondary" href="/telegram">Manage Telegram connection <span>→</span></a>
+    <div class="note"><strong>Permission check</strong><br>Join source channels and grant your account posting/admin rights in destinations.</div>
+  </article>
+</section>
+{% endblock %}

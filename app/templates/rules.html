@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Forwarding rules{% endblock %}
+{% block heading %}Forwarding rules{% endblock %}
+{% block content %}
+<section class="page-intro"><span class="eyebrow">CONTROL THE ROUTE</span><h2>Make each forward intentional.</h2><p>Rules are created disabled. Set your filters and destination, then enable only what you want to run.</p></section>
+<section class="panel">
+  <div class="panel-heading"><div><span class="eyebrow">NEW RULE</span><h2>Build a route</h2></div></div>
+  {% if sources and destinations %}
+  <form method="post" action="/rules/add" class="form-grid">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Source<select name="source_id" required>{% for source in sources %}<option value="{{ source.id }}">{{ source.title }}</option>{% endfor %}</select></label>
+    <label>Destination<select name="destination_id" required>{% for destination in destinations %}<option value="{{ destination.id }}">{{ destination.title }}</option>{% endfor %}</select></label>
+    <label>Forward mode<select name="mode"><option value="copy">Copy/repost (editable)</option><option value="forward">Native forward (attributed)</option></select></label>
+    <label>Media types <small>Comma-separated; use all, text, photo, video, voice, audio, document, sticker, other</small><input name="media_types" value="all"></label>
+    <label>Include keywords <small>At least one listed keyword must match; leave empty for all</small><input name="include_keywords" placeholder="launch, update"></label>
+    <label>Exclude keywords <small>Any listed keyword blocks the message</small><input name="exclude_keywords" placeholder="draft, spoiler"></label>
+    <label>Caption prefix <small>Copy mode only</small><input name="caption_prefix" placeholder="Optional prefix"></label>
+    <label>Caption suffix <small>Copy mode only</small><input name="caption_suffix" placeholder="Optional suffix"></label>
+    <label>Quiet hours start<input type="time" name="quiet_start"></label>
+    <label>Quiet hours end<input type="time" name="quiet_end"></label>
+    <label>Quiet-hours timezone<input name="timezone" value="UTC"></label>
+    <div class="form-actions"><button class="button primary" type="submit">Create disabled rule <span>→</span></button></div>
+  </form>
+  {% else %}<div class="empty"><strong>Register a source and destination first.</strong><p>Rules connect one source to one destination; you can create several rules per source.</p><a class="text-link" href="/channels">Manage channels →</a></div>{% endif %}
+</section>
+<section class="panel section-gap">
+  <div class="panel-heading"><div><span class="eyebrow">ROUTING</span><h2>Configured rules</h2></div><span class="count-pill">{{ rules|length }} rules</span></div>
+  {% if rules %}
+  <div class="table-wrap"><table><thead><tr><th>Route</th><th>Settings</th><th>State</th><th>Actions</th></tr></thead><tbody>
+  {% for rule in rules %}
+  <tr><td><strong>{{ rule.source_title }}</strong><small class="subline">→ {{ rule.destination_title }}</small></td>
+    <td><span class="tag">{{ 'Native forward' if rule.mode == 'forward' else 'Copy' }}</span> <span class="tag purple">{{ rule.media_types }}</span><small class="subline">{{ 'Quiet ' ~ rule.quiet_start ~ '–' ~ rule.quiet_end ~ ' ' ~ rule.timezone if rule.quiet_start else 'No quiet hours' }}</small></td>
+    <td><span class="status {{ 'sent' if rule.enabled else 'skipped' }}">{{ 'Enabled' if rule.enabled else 'Disabled' }}</span></td>
+    <td class="actions">
+      <a class="small-button" href="/rules/{{ rule.id }}/edit">Edit</a>
+      <form method="post" action="/rules/toggle"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="rule_id" value="{{ rule.id }}"><input type="hidden" name="enabled" value="{{ 0 if rule.enabled else 1 }}"><button class="small-button" type="submit">{{ 'Disable' if rule.enabled else 'Enable' }}</button></form>
+      <form method="post" action="/rules/delete" onsubmit="return confirm('Delete this rule and its delivery history?')"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="rule_id" value="{{ rule.id }}"><button class="small-button danger-text" type="submit">Delete</button></form>
+    </td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty"><strong>No forwarding rules yet.</strong><p>Once configured, rules watch for new source messages continuously.</p></div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Channels{% endblock %}
+{% block heading %}Channels{% endblock %}
+{% block content %}
+<section class="page-intro"><span class="eyebrow">YOUR ROUTING MAP</span><h2>Choose where messages come from and go.</h2><p>Add channels you can access, then connect them with forwarding rules.</p></section>
+<section class="split-grid">
+  <article class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">ADD CHANNEL</span><h2>Register a channel</h2></div><a class="text-link" href="/channels/discover">Discover joined channels →</a></div>
+    <form method="post" action="/channels/add" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Username or numeric channel ID<input name="identifier" placeholder="@channelname or ID" required></label>
+      <label>Use as<select name="role" required><option value="source">Source — monitor messages</option><option value="destination">Destination — send forwards to</option></select></label>
+      <button class="button primary" type="submit">Add channel <span>→</span></button>
+    </form>
+  </article>
+  <article class="panel">
+    <span class="eyebrow">ACCESS REQUIREMENTS</span><h2>One account, clear permissions.</h2>
+    <p class="muted">Your Telegram account must already be able to view each source. It needs permission to post in destinations; creating invite links also requires invite-member rights.</p>
+    <a class="text-link" href="/telegram">Check Telegram connection →</a>
+  </article>
+</section>
+<section class="panel section-gap">
+  <div class="panel-heading"><div><span class="eyebrow">REGISTERED</span><h2>Channel directory</h2></div><span class="count-pill">{{ channels|length }} channels</span></div>
+  {% if channels %}
+  <div class="table-wrap"><table><thead><tr><th>Channel</th><th>Role</th><th>Manage roles</th></tr></thead><tbody>
+  {% for channel in channels %}
+    <tr><td><strong>{{ channel.title }}</strong><small class="subline">{{ '@' ~ channel.username if channel.username else channel.telegram_id }}</small></td>
+      <td>{% if channel.is_source %}<span class="tag">Source</span>{% endif %} {% if channel.is_destination %}<span class="tag purple">Destination</span>{% endif %}</td>
+      <td class="actions">
+        {% if not channel.is_source %}<form method="post" action="/channels/role"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="channel_id" value="{{ channel.id }}"><input type="hidden" name="role" value="source"><input type="hidden" name="action" value="add"><button class="small-button" type="submit">+ Source</button></form>{% else %}<form method="post" action="/channels/role" onsubmit="return confirm('Removing this role may delete related rules. Continue?')"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="channel_id" value="{{ channel.id }}"><input type="hidden" name="role" value="source"><input type="hidden" name="action" value="remove"><button class="small-button" type="submit">Remove source</button></form>{% endif %}
+        {% if not channel.is_destination %}<form method="post" action="/channels/role"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="channel_id" value="{{ channel.id }}"><input type="hidden" name="role" value="destination"><input type="hidden" name="action" value="add"><button class="small-button" type="submit">+ Destination</button></form>{% else %}<form method="post" action="/channels/role" onsubmit="return confirm('Removing this role may delete related rules. Continue?')"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="channel_id" value="{{ channel.id }}"><input type="hidden" name="role" value="destination"><input type="hidden" name="action" value="remove"><button class="small-button" type="submit">Remove destination</button></form>{% endif %}
+      </td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty"><span class="empty-icon">◎</span><strong>Your channel list is empty.</strong><p>Add one by username or discover channels joined by your Telegram account.</p></div>{% endif %}
+</section>
+{% endblock %}

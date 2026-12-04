@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Telegram account{% endblock %}
+{% block heading %}Telegram account{% endblock %}
+{% block content %}
+<section class="page-intro"><span class="eyebrow">MTProto USER SESSION</span><h2>Connect your Telegram account.</h2><p>Sign in with the phone number on your Telegram account. Your login session stays on this machine.</p></section>
+<section class="split-grid">
+  <article class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">CONNECTION</span><h2>{{ status }}</h2></div><span class="status {{ 'sent' if authorized else 'skipped' }}">{{ 'Connected' if authorized else 'Not connected' }}</span></div>
+    {% if not configured %}
+      <div class="alert error">Set TELEGRAM_API_ID and TELEGRAM_API_HASH in your .env file, then restart the app.</div>
+    {% elif connection_error and not authorized %}
+      <div class="alert error">Could not reconnect to Telegram: {{ connection_error }}</div>
+    {% elif authorized %}
+      <p class="muted">This app is using your signed-in account. Keep the data directory private; it contains the session credentials.</p>
+      <form method="post" action="/telegram/disconnect" onsubmit="return confirm('Disconnect and remove the saved Telegram session?')">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="button danger" type="submit">Disconnect account</button>
+      </form>
+    {% else %}
+      <form method="post" action="/telegram/start" class="stack">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Phone number<input type="tel" name="phone" placeholder="+1 555 123 4567" autocomplete="tel" required></label>
+        <button class="button primary" type="submit">Send login code <span>→</span></button>
+      </form>
+      {% if password_required %}
+      <form method="post" action="/telegram/password" class="stack separated">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Telegram 2FA password<input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="button secondary" type="submit">Verify 2FA password</button>
+      </form>
+      {% elif status == "Waiting for the Telegram login code" %}
+      <form method="post" action="/telegram/code" class="stack separated">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Login code<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required></label>
+        <button class="button secondary" type="submit">Verify code</button>
+      </form>
+      {% endif %}
+    {% endif %}
+  </article>
+  <article class="panel">
+    <span class="eyebrow">BEFORE YOU CONNECT</span><h2>Keep your account safe.</h2>
+    <ul class="check-list"><li>Telegram API credentials come from <a href="https://my.telegram.org" target="_blank" rel="noreferrer">my.telegram.org</a>.</li><li>Only add channels you have permission to monitor.</li><li>Invite links require the right to invite members in each destination.</li><li>Never share the local <code>data/</code> directory or session file.</li></ul>
+    <div class="note">Telegram may ask for a login code and, if enabled, your account's two-step verification password.</div>
+  </article>
+</section>
+{% endblock %}

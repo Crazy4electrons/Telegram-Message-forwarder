@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Edit rule{% endblock %}
+{% block heading %}Edit forwarding rule{% endblock %}
+{% block content %}
+<section class="page-intro"><span class="eyebrow">RULE #{{ rule.id }}</span><h2>Adjust this route.</h2><p>Changes take effect on the next source message. A message already delivered will not be re-routed.</p></section>
+<section class="panel">
+  <form method="post" action="/rules/update" class="form-grid">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="rule_id" value="{{ rule.id }}">
+    <label>Source<select name="source_id" required>{% for source in sources %}<option value="{{ source.id }}" {% if source.id == rule.source_channel_id %}selected{% endif %}>{{ source.title }}</option>{% endfor %}</select></label>
+    <label>Destination<select name="destination_id" required>{% for destination in destinations %}<option value="{{ destination.id }}" {% if destination.id == rule.destination_channel_id %}selected{% endif %}>{{ destination.title }}</option>{% endfor %}</select></label>
+    <label>Forward mode<select name="mode"><option value="copy" {% if rule.mode == 'copy' %}selected{% endif %}>Copy/repost (editable)</option><option value="forward" {% if rule.mode == 'forward' %}selected{% endif %}>Native forward (attributed)</option></select></label>
+    <label>Media types<input name="media_types" value="{{ rule.media_types }}"></label>
+    <label>Include keywords<input name="include_keywords" value="{{ rule.include_keywords }}"></label>
+    <label>Exclude keywords<input name="exclude_keywords" value="{{ rule.exclude_keywords }}"></label>
+    <label>Caption prefix <small>Copy mode only</small><input name="caption_prefix" value="{{ rule.caption_prefix }}"></label>
+    <label>Caption suffix <small>Copy mode only</small><input name="caption_suffix" value="{{ rule.caption_suffix }}"></label>
+    <label>Quiet hours start<input type="time" name="quiet_start" value="{{ rule.quiet_start or '' }}"></label>
+    <label>Quiet hours end<input type="time" name="quiet_end" value="{{ rule.quiet_end or '' }}"></label>
+    <label>Quiet-hours timezone<input name="timezone" value="{{ rule.timezone }}"></label>
+    <div class="form-actions"><button class="button primary" type="submit">Save rule <span>→</span></button> <a class="button secondary" href="/rules">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

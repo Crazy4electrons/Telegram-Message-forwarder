@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Forwarder{% endblock %} · Telegram Relay</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-mark">↗</span>
+        <span><strong>Relay</strong><small>TELEGRAM FORWARDER</small></span>
+      </a>
+      <nav>
+        <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Overview</a>
+        <a href="/channels" class="{% if request.url.path.startswith('/channels') %}active{% endif %}">Channels</a>
+        <a href="/rules" class="{% if request.url.path.startswith('/rules') %}active{% endif %}">Forwarding rules</a>
+        <a href="/invites" class="{% if request.url.path.startswith('/invites') %}active{% endif %}">Invite links</a>
+        <a href="/deliveries" class="{% if request.url.path.startswith('/deliveries') %}active{% endif %}">Delivery history</a>
+        <a href="/telegram" class="{% if request.url.path.startswith('/telegram') %}active{% endif %}">Telegram account</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="online-dot"></span> Local control panel
+        <form action="/logout" method="post">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="link-button" type="submit">Sign out</button>
+        </form>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><span class="eyebrow">MESSAGE AUTOMATION</span><h1>{% block heading %}Overview{% endblock %}</h1></div>
+        <span class="top-pill"><span class="online-dot"></span> Private workspace</span>
+      </header>
+      {% if notice %}<div class="alert success">{{ notice }}</div>{% endif %}
+      {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+      {% block content %}{% endblock %}
+      <footer>Telegram Relay <span>·</span> Messages stay under your Telegram account and local control.</footer>
+    </main>
+  </div>
+</body>
+</html>

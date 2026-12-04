@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Delivery history{% endblock %}
+{% block heading %}Delivery history{% endblock %}
+{% block content %}
+<section class="page-intro"><span class="eyebrow">AUDIT TRAIL</span><h2>See what was sent and what needs attention.</h2><p>Recent successful, skipped, and failed message deliveries are stored locally.</p></section>
+<section class="panel">
+  {% if deliveries %}
+  <div class="table-wrap"><table><thead><tr><th>Route</th><th>Source message</th><th>Status</th><th>Details</th><th>Updated</th></tr></thead><tbody>
+  {% for delivery in deliveries %}
+  <tr><td><strong>{{ delivery.source_title }}</strong><small class="subline">→ {{ delivery.destination_title }} · {{ delivery.mode }}</small></td>
+    <td>#{{ delivery.source_message_id }}</td><td><span class="status {{ delivery.status }}">{{ delivery.status|replace('_',' ') }}</span></td>
+    <td class="error-detail">{{ delivery.error or ('Destination message #' ~ delivery.destination_message_id if delivery.destination_message_id else '—') }}</td><td class="muted">{{ delivery.updated_at }}</td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty"><span class="empty-icon">◷</span><strong>Nothing has been delivered yet.</strong><p>Enable a forwarding rule to start listening for new messages.</p><a class="text-link" href="/rules">Review forwarding rules →</a></div>{% endif %}
+</section>
+{% endblock %}
